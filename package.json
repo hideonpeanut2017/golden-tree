@@ -1,0 +1,8 @@
+{
+  "name": "el-arbol-de-oro-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-concurrency=1"
+  }
+}

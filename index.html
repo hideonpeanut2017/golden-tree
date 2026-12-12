@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0c09" />
+    <meta
+      name="description"
+      content="《黄金树》互动点击叙事 Demo，改编自 Ana María Matute 的 El árbol de oro。"
+    />
+    <title>黄金树 · 互动叙事 Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <div class="game-shell" id="gameShell">
+        <section class="scene-shell" aria-label="游戏场景">
+          <div class="scene" id="scene">
+            <div class="scene-layer cemetery-layer" id="cemeteryLayer">
+              <canvas
+                class="pixel-canvas"
+                id="cemeteryCanvas"
+                width="384"
+                height="256"
+                aria-label="黄昏中荒凉的村庄墓园"
+                role="img"
+              ></canvas>
+
+              <div
+                class="cemetery-golden-tree"
+                id="cemeteryGoldenTree"
+                role="img"
+                aria-label="Ivo 墓碑旁一棵高大而闪耀的黄金之树"
+                hidden
+              >
+                <img
+                  class="tree-layer tree-layer-trunk"
+                  data-tree-layer="trunk"
+                  src="assets/bare-tree.svg"
+                  alt=""
+                  draggable="false"
+                />
+                <img
+                  class="tree-layer tree-layer-canopy"
+                  data-tree-layer="canopy-left"
+                  src="assets/gold-canopy-left.svg"
+                  alt=""
+                  draggable="false"
+                />
+                <img
+                  class="tree-layer tree-layer-canopy"
+                  data-tree-layer="canopy-right"
+                  src="assets/gold-canopy-right.svg"
+                  alt=""
+                  draggable="false"
+                />
+                <img
+                  class="tree-layer tree-layer-blossoms"
+                  data-tree-layer="blossoms"
+                  src="assets/golden-tree-blossoms.svg"
+                  alt=""
+                  draggable="false"
+                />
+              </div>
+              <button
+                class="hotspot cemetery-golden-tree-hotspot"
+                id="cemeteryGoldenTreeHotspot"
+                type="button"
+                aria-label="走向黄金树"
+                hidden
+              ></button>
+
+              <img
+                class="player-sprite"
+                id="playerSprite"
+                src="assets/ana/ana-down-idle.svg"
+                alt="成年 Ana 的像素角色"
+                draggable="false"
+              />
+              <img
+                class="ending-bird"
+                id="endingBird"
+                src="assets/bird.svg"
+                alt=""
+                draggable="false"
+                hidden
+              />
+              <span class="walk-marker" id="walkMarker" aria-hidden="true"></span>
+
+              <button
+                class="hotspot grave-hotspot"
+                id="graveHotspot"
+                type="button"
+                data-target="ivo-grave"
+                aria-label="查看 Ivo 的墓碑"
+              ></button>
+
+              <div class="grave-name" aria-hidden="true">
+                <span>IVO</span>
+                <small>DE DIEZ AÑOS DE EDAD</small>
+              </div>
+
+              <button
+                class="leaf-hotspot"
+                id="leafHotspot"
+                type="button"
+                data-target="golden-leaf"
+                aria-label="拾取墓碑上的金色树叶"
+                hidden
+              >
+                <span class="leaf-halo" aria-hidden="true"></span>
+                <img src="assets/leaf.svg" alt="" />
+              </button>
+            </div>
+
+            <div class="scene-layer classroom-layer" id="classroomLayer" hidden>
+              <canvas
+                class="pixel-canvas"
+                id="classroomCanvas"
+                width="384"
+                height="256"
+                aria-label="多年以前的秋天，Leocadia 的学校教室"
+                role="img"
+              ></canvas>
+
+              <img
+                class="classroom-actor classroom-mateo"
+                id="mateoSprite"
+                src="assets/characters/mateo-front-idle.svg"
+                alt="Mateo 坐在课桌前"
+                draggable="false"
+                hidden
+              />
+              <img
+                class="mateo-key-indicator"
+                id="mateoKeyIndicator"
+                src="assets/tower-key.svg"
+                alt=""
+                draggable="false"
+                hidden
+              />
+              <img
+                class="classroom-actor classroom-leocadia"
+                id="leocadiaSprite"
+                src="assets/characters/leocadia-front-idle.svg"
+                alt="Leocadia 站在黑板前"
+                draggable="false"
+                hidden
+              />
+              <img
+                class="classroom-actor classroom-ivo"
+                id="ivoSprite"
+                src="assets/characters/ivo-front-idle.svg"
+                alt="Ivo"
+                draggable="false"
+                hidden
+              />
+              <img
+                class="lectern-book"
+                id="lecternBook"
+                src="assets/notebook.svg"
+                alt="Mateo 从小塔取回的书"
+                draggable="false"
+                hidden
+              />
+
+              <button
+                class="classroom-object notebook-hotspot"
+                id="notebookHotspot"
+                type="button"
+                aria-label="收集 Ivo 的笔记本"
+                hidden
+              >
+                <img src="assets/notebook.svg" alt="" />
+                <span>Ivo 的笔记本</span>
+              </button>
+
+              <button
+                class="classroom-object doorbell-hotspot"
+                id="doorbellHotspot"
+                type="button"
+                aria-label="按门铃"
+                hidden
+              >
+                <span class="doorbell-symbol" aria-hidden="true"></span>
+                <span>门铃</span>
+              </button>
+
+              <button
+                class="hotspot classroom-npc mateo-hotspot"
+                id="mateoHotspot"
+                type="button"
+                data-hint="Mateo"
+                aria-label="与 Mateo 交谈"
+                hidden
+              ></button>
+              <button
+                class="hotspot classroom-npc leocadia-hotspot"
+                id="leocadiaHotspot"
+                type="button"
+                data-hint="Leocadia"
+                aria-label="观察 Leocadia"
+                hidden
+              ></button>
+              <button
+                class="hotspot classroom-npc ivo-hotspot"
+                id="ivoHotspot"
+                type="button"
+                data-hint="Ivo"
+                aria-label="与 Ivo 交谈"
+                hidden
+              ></button>
+              <button
+                class="classroom-object right-door-hotspot"
+                id="rightDoorHotspot"
+                type="button"
+                aria-label="查看通往小塔的门"
+                hidden
+              >
+              </button>
+
+              <button
+                class="leaf-hotspot classroom-leaf-hotspot"
+                id="classroomLeafHotspot"
+                type="button"
+                aria-label="拾取 Ivo 掉落的金色树叶"
+                hidden
+              >
+                <span class="leaf-halo" aria-hidden="true"></span>
+                <img src="assets/leaf.svg" alt="" />
+              </button>
+
+              <button
+                class="classroom-object ana-desk-hotspot"
+                id="anaDeskHotspot"
+                type="button"
+                aria-label="检查 Ana 的课桌"
+                hidden
+              >
+                <span>Ana 的课桌</span>
+              </button>
+
+              <button
+                class="classroom-object ground-coins-hotspot"
+                id="groundCoinsHotspot"
+                type="button"
+                aria-label="收集地上的钱币"
+                hidden
+              >
+                <img class="ground-coin ground-coin-a" src="assets/coin.svg" alt="" />
+                <img class="ground-coin ground-coin-b" src="assets/coin.svg" alt="" />
+                <img class="ground-coin ground-coin-c" src="assets/coin.svg" alt="" />
+                <span>钱币</span>
+              </button>
+
+              <div class="chapter-badge">
+                <span>多年前 · 秋</span>
+                <strong>Leocadia 的学校</strong>
+              </div>
+            </div>
+
+            <div class="scene-layer exterior-layer" id="exteriorLayer" hidden>
+              <img
+                class="scene-art exterior-art"
+                src="assets/school-exterior-16x9.png"
+                alt="西班牙乡村中，Leocadia 的老学校与右侧红砖尖顶小塔"
+                draggable="false"
+              />
+              <button
+                class="classroom-object exterior-school-door-hotspot"
+                id="exteriorSchoolDoorHotspot"
+                type="button"
+                aria-label="返回学校教室"
+                hidden
+              ></button>
+              <button
+                class="classroom-object exterior-tower-door-hotspot"
+                id="exteriorTowerDoorHotspot"
+                type="button"
+                aria-label="进入小塔"
+                hidden
+              ></button>
+              <img
+                class="school-flowerbed"
+                id="schoolFlowerbed"
+                src="assets/school-flowerbed.svg"
+                alt=""
+                draggable="false"
+              />
+              <button
+                class="hotspot arzadu-flower-hotspot"
+                id="arzaduFlowerHotspot"
+                type="button"
+                aria-label="墙边的植物"
+                hidden
+              >
+                <img class="arzadu-flower" src="assets/arzadu-flower.svg" alt="" />
+                <span class="arzadu-flower-cover" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="scene-layer tower-layer" id="towerLayer" hidden>
+              <img
+                class="scene-art tower-interior-art"
+                id="towerInteriorArt"
+                src="assets/tower-interior-clean-16x9.png"
+                alt="红砖小塔内部，两侧书架环绕着一只巨大的旧木柜"
+                draggable="false"
+              />
+              <img
+                class="scene-art tower-cabinet-art"
+                id="towerCabinetArt"
+                src="assets/tower-cabinet-layer.png"
+                alt=""
+                draggable="false"
+              />
+              <button
+                class="classroom-object tower-cabinet-hotspot"
+                id="towerCabinetHotspot"
+                type="button"
+                aria-label="移开挡住砖墙的木柜"
+                hidden
+              ></button>
+              <button
+                class="classroom-object tower-crack-hotspot"
+                id="towerCrackHotspot"
+                type="button"
+                aria-label="查看墙上的裂缝"
+                hidden
+              ></button>
+              <button
+                class="classroom-object tower-exit-hotspot"
+                id="towerExitHotspot"
+                type="button"
+                aria-label="走出小塔"
+                hidden
+              ></button>
+            </div>
+
+            <img
+              class="classroom-actor classroom-ana"
+              id="classroomAnaSprite"
+              src="assets/characters/ana-child-down-idle.svg"
+              alt="十岁的 Ana"
+              draggable="false"
+              hidden
+            />
+            <img
+              class="player-sprite adult-world-ana"
+              id="adultWorldAnaSprite"
+              src="assets/ana/ana-down-idle.svg"
+              alt="成年 Ana"
+              draggable="false"
+              hidden
+            />
+
+            <div class="rain-field" id="rainField" aria-hidden="true"></div>
+            <div class="scene-light" aria-hidden="true"></div>
+            <div class="scene-grain" aria-hidden="true"></div>
+            <div class="scene-vignette" aria-hidden="true"></div>
+
+            <div class="location-card" id="locationCard">
+              <span class="location-kicker">黄金树</span>
+              <strong id="locationName">村庄墓园</strong>
+              <span id="locationTime">多年以后 · 黄昏</span>
+            </div>
+
+            <button
+              class="round-control settings-button"
+              id="settingsButton"
+              type="button"
+              aria-label="打开设置"
+              title="设置"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9.7 3.2h4.6l.6 2.1c.5.2 1 .5 1.5.9l2.1-.5 2.3 4-1.6 1.5v1.6l1.6 1.5-2.3 4-2.1-.5c-.5.4-1 .7-1.5.9l-.6 2.1H9.7l-.6-2.1c-.5-.2-1-.5-1.5-.9l-2.1.5-2.3-4 1.6-1.5v-1.6L3.2 9.7l2.3-4 2.1.5c.5-.4 1-.7 1.5-.9l.6-2.1Z" />
+                <circle cx="12" cy="12" r="3.4" />
+              </svg>
+            </button>
+
+            <button
+              class="scene-hint-button"
+              id="eyeButton"
+              type="button"
+              aria-label="显示可交互区域"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.4 12s3.4-6.2 9.6-6.2S21.6 12 21.6 12s-3.4 6.2-9.6 6.2S2.4 12 2.4 12Z" />
+                <circle cx="12" cy="12" r="2.8" />
+              </svg>
+            </button>
+
+            <div class="interaction-note is-hidden" id="interactionNote"></div>
+
+            <section
+              class="dialogue-box"
+              id="dialogueBox"
+              aria-live="polite"
+              aria-hidden="true"
+              hidden
+            >
+              <div class="dialogue-heading">
+                <span class="speaker-dot" aria-hidden="true"></span>
+                <strong id="dialogueSpeaker">ANA</strong>
+                <span id="dialogueContext">回忆</span>
+              </div>
+              <p id="dialogueText"></p>
+              <button class="dialogue-next" id="dialogueNext" type="button">
+                <span>继续</span>
+                <kbd>空格</kbd>
+              </button>
+            </section>
+
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+            <div class="transition-wash" id="transitionWash" aria-hidden="true"></div>
+          </div>
+
+          <section
+            class="crack-viewer crack-world-viewer"
+            id="crackViewer"
+            role="dialog"
+            aria-modal="false"
+            aria-label="墙壁裂缝外的世界"
+            hidden
+          >
+            <div class="crack-world-frame">
+              <img
+                class="crack-barren-art"
+                id="crackBarrenImage"
+                src="assets/barren-plain-16x9.png"
+                alt="裂缝外延伸到远方的荒凉平原"
+                draggable="false"
+              />
+              <div class="crack-snow-world" id="crackSnowWorld" hidden>
+                <img
+                  class="crack-snow-art"
+                  src="assets/barren-snow-16x9.png"
+                  alt="被大雪覆盖的荒原，中央生长着一棵光秃秃的大树"
+                  draggable="false"
+                />
+                <div class="snow-field" id="snowField" aria-hidden="true"></div>
+                <div
+                  class="bare-tree-art"
+                  id="bareTreeArt"
+                  role="img"
+                  aria-label="雪地中一棵高大枯树"
+                  hidden
+                >
+                  <img
+                    class="tree-layer tree-layer-trunk"
+                    data-tree-layer="trunk"
+                    src="assets/bare-tree.svg"
+                    alt=""
+                    draggable="false"
+                  />
+                  <img
+                    class="gold-canopy gold-canopy-left tree-layer tree-layer-canopy"
+                    id="goldCanopyLeft"
+                    data-tree-layer="canopy-left"
+                    src="assets/gold-canopy-left.svg"
+                    alt=""
+                    draggable="false"
+                    hidden
+                  />
+                  <img
+                    class="gold-canopy gold-canopy-right tree-layer tree-layer-canopy"
+                    id="goldCanopyRight"
+                    data-tree-layer="canopy-right"
+                    src="assets/gold-canopy-right.svg"
+                    alt=""
+                    draggable="false"
+                    hidden
+                  />
+                  <img
+                    class="tree-flower-overlay tree-layer tree-layer-blossoms"
+                    id="treeFlowerOverlay"
+                    data-tree-layer="blossoms"
+                    src="assets/golden-tree-blossoms.svg"
+                    alt=""
+                    draggable="false"
+                    hidden
+                  />
+                </div>
+                <button
+                  class="tree-drop-zone tree-leaf-left-hotspot"
+                  id="treeLeafLeftHotspot"
+                  type="button"
+                  aria-label="左侧树冠区域"
+                  hidden
+                ></button>
+                <button
+                  class="tree-drop-zone tree-leaf-right-hotspot"
+                  id="treeLeafRightHotspot"
+                  type="button"
+                  aria-label="右侧树冠区域"
+                  hidden
+                ></button>
+                <button
+                  class="tree-drop-zone tree-flower-hotspot"
+                  id="treeFlowerHotspot"
+                  type="button"
+                  aria-label="树冠中央区域"
+                  hidden
+                ></button>
+              </div>
+              <div
+                class="crack-inner-blackout"
+                id="crackInnerBlackout"
+                aria-hidden="true"
+              ></div>
+              <button
+                class="crack-view-close crack-world-close"
+                id="crackCloseButton"
+                type="button"
+                aria-label="关闭荒原窗口"
+              >
+                ×
+              </button>
+              <div class="crack-dialogue" id="crackDialogue" hidden>
+                <strong id="crackDialogueSpeaker">ANA</strong>
+                <p id="crackDialogueText"></p>
+                <button id="crackDialogueNext" type="button">继续</button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="chapter-card"
+            id="chapterCard"
+            aria-live="polite"
+            tabindex="-1"
+            hidden
+          >
+            <span class="chapter-number" id="chapterNumber">CHAPTER ONE</span>
+            <span class="chapter-label" id="chapterLabel">第一章</span>
+            <h1 id="chapterTitle">金树的传说</h1>
+            <p id="chapterDescription">
+              秋雨中的乡村学校里，Ana 遇见 Ivo，第一次听见金树的故事。
+            </p>
+            <div class="chapter-actions">
+              <button id="continueButton" type="button">进入第一章</button>
+              <button id="reviewOpeningButton" class="text-button" type="button">
+                回看墓园
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section
+          class="notebook-viewer"
+          id="notebookViewer"
+          aria-labelledby="notebookTitle"
+          aria-modal="true"
+          role="dialog"
+          hidden
+        >
+          <div class="notebook-sheet">
+            <button
+              class="notebook-close"
+              id="notebookClose"
+              type="button"
+              aria-label="合上笔记本"
+            >
+              ×
+            </button>
+            <p class="notebook-kicker">IVO'S NOTEBOOK</p>
+            <h2 id="notebookTitle">一本旧练习簿</h2>
+            <div class="notebook-page">
+              <div class="notebook-writing" aria-hidden="true">
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+              </div>
+              <button
+                class="bird-hotspot"
+                id="birdHotspot"
+                type="button"
+                aria-label="收集笔记本上的小鸟画"
+              >
+                <img src="assets/bird-drawing.svg" alt="" />
+                <span>一只潦草的小鸟</span>
+              </button>
+            </div>
+            <p class="notebook-copy">
+              纸页被雨水洇过，边角粘着泥。小鸟的翅膀画得很用力，像是正要从纸上飞走。
+            </p>
+          </div>
+        </section>
+
+        <div
+          class="blackout-overlay"
+          id="blackoutOverlay"
+          aria-hidden="true"
+          hidden
+        >
+          <span class="blackout-caption" id="blackoutCaption"></span>
+        </div>
+
+        <aside class="inventory-rail" aria-label="物品栏">
+          <div class="rail-header">
+            <span>ITEMS</span>
+            <strong>物品</strong>
+          </div>
+          <ol class="inventory-list" id="inventoryList">
+            <li>
+              <button
+                class="item-slot"
+                type="button"
+                data-slot="0"
+                aria-label="空物品栏"
+              >
+                <span class="slot-number">01</span>
+              </button>
+            </li>
+            <li>
+              <button class="item-slot" type="button" data-slot="1" aria-label="空物品栏">
+                <span class="slot-number">02</span>
+              </button>
+            </li>
+            <li>
+              <button class="item-slot" type="button" data-slot="2" aria-label="空物品栏">
+                <span class="slot-number">03</span>
+              </button>
+            </li>
+            <li>
+              <button class="item-slot" type="button" data-slot="3" aria-label="空物品栏">
+                <span class="slot-number">04</span>
+              </button>
+            </li>
+            <li>
+              <button class="item-slot" type="button" data-slot="4" aria-label="空物品栏">
+                <span class="slot-number">05</span>
+              </button>
+            </li>
+            <li>
+              <button class="item-slot" type="button" data-slot="5" aria-label="空物品栏">
+                <span class="slot-number">06</span>
+              </button>
+            </li>
+          </ol>
+          <div class="rail-footer" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </aside>
+      </div>
+
+      <button class="sr-only" id="focusReset" type="button">游戏区域</button>
+    </main>
+
+    <section class="start-screen" id="startScreen" aria-labelledby="startTitle">
+      <div class="start-paper">
+        <div class="start-leaf" aria-hidden="true">
+          <img src="assets/leaf.svg" alt="" />
+        </div>
+        <p class="start-eyebrow">AN INTERACTIVE STORY</p>
+        <h1 id="startTitle">黄金树</h1>
+        <p class="start-subtitle">EL ÁRBOL DE ORO</p>
+        <div class="start-rule" aria-hidden="true"></div>
+        <p class="start-intro">
+          多年以后，Ana 回到那座村庄。<br />
+          墓园里，一片金色树叶正在等她。
+        </p>
+        <button class="start-button" id="startButton" type="button">
+          <span>走进墓园</span>
+          <small>建议佩戴耳机</small>
+        </button>
+        <p class="start-meta">RPG 像素版 · 约 3 分钟</p>
+      </div>
+      <div class="start-grain" aria-hidden="true"></div>
+    </section>
+
+    <section class="final-screen" id="finalScreen" aria-labelledby="finalTitle" hidden>
+      <button
+        class="final-settings-button"
+        id="finalSettingsButton"
+        type="button"
+        aria-label="打开设置"
+        title="设置"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9.7 3.2h4.6l.6 2.1c.5.2 1 .5 1.5.9l2.1-.5 2.3 4-1.6 1.5v1.6l1.6 1.5-2.3 4-2.1-.5c-.5.4-1 .7-1.5.9l-.6 2.1H9.7l-.6-2.1c-.5-.2-1-.5-1.5-.9l-2.1.5-2.3-4 1.6-1.5v-1.6L3.2 9.7l2.3-4 2.1.5c.5-.4 1-.7 1.5-.9l.6-2.1Z" />
+          <circle cx="12" cy="12" r="3.4" />
+        </svg>
+      </button>
+      <div class="final-paper">
+        <p class="final-end">THE END</p>
+        <p class="final-kicker">EL ÁRBOL DE ORO</p>
+        <h1 id="finalTitle">黄金树</h1>
+        <p class="final-line">我没有感到悲伤。心中涌起的，是一种奇异而巨大的喜悦。</p>
+        <div class="final-actions">
+          <button id="finalRestartButton" type="button">重新开始</button>
+          <button id="finalTitleButton" type="button">返回标题</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="settings-panel" id="settingsPanel" aria-labelledby="settingsTitle" hidden>
+      <div class="settings-card">
+        <button class="panel-close" id="closeSettingsButton" type="button" aria-label="关闭设置">
+          ×
+        </button>
+        <p class="settings-eyebrow">PAUSE</p>
+        <h2 id="settingsTitle">游戏设置</h2>
+        <p class="settings-copy">调整声音、存档与显示。</p>
+        <div class="settings-actions">
+          <button id="soundButton" type="button">
+            <span>环境声音</span>
+            <strong id="soundButtonState">开启</strong>
+          </button>
+          <button id="manualSaveButton" type="button">
+            <span>手动存档</span>
+            <strong id="manualSaveState">保存当前进度</strong>
+          </button>
+          <button id="manualLoadButton" type="button">
+            <span>读取存档</span>
+            <strong id="manualLoadState">无手动存档</strong>
+          </button>
+          <button id="restartButton" type="button">
+            <span>从头开始</span>
+            <strong>重新播放</strong>
+          </button>
+          <button id="fullscreenButton" type="button">
+            <span>全屏显示</span>
+            <strong>沉浸模式</strong>
+          </button>
+          <button id="resumeButton" class="primary" type="button">继续游戏</button>
+        </div>
+      </div>
+    </aside>
+
+    <script src="game-engine.js"></script>
+    <script src="movement-engine.js"></script>
+    <script src="pixel-scenes.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
