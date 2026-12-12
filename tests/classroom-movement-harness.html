@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Classroom movement harness</title>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const result = document.getElementById("result");
+      const frame = document.getElementById("game");
+      let loadedSavedState = false;
+      const savedState = {
+        scene: "classroom",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        activeChapterDialogue: null,
+        notebookCollected: false,
+        notebookOpen: false,
+        birdCollected: false,
+        doorbellRung: false,
+        ivoPresent: false,
+        ivoLocation: "outside",
+        mateoEventCompleted: false,
+        ivoTalkCompleted: false,
+        ivoExitPending: false,
+        chapterGoldLeafAvailable: false,
+        chapterGoldLeafCollected: false,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      function percent(value, size) {
+        return value.endsWith("%")
+          ? Number.parseFloat(value)
+          : Number.parseFloat(value) / size * 100;
+      }
+
+      frame.addEventListener("load", () => {
+        const gameWindow = frame.contentWindow;
+        const doc = frame.contentDocument;
+
+        if (!loadedSavedState) {
+          loadedSavedState = true;
+          gameWindow.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          gameWindow.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          const sceneBox = doc.getElementById("scene").getBoundingClientRect();
+          const ana = doc.getElementById("classroomAnaSprite");
+          const initialTop = percent(
+            gameWindow.getComputedStyle(ana).top,
+            sceneBox.height,
+          );
+          const pendingFrames = [];
+          gameWindow.requestAnimationFrame = (callback) => {
+            pendingFrames.push(callback);
+            return pendingFrames.length;
+          };
+          let frameTime = performance.now();
+          function pumpFrames(count) {
+            for (let frame = 0; frame < count; frame += 1) {
+              const callbacks = pendingFrames.splice(0);
+              frameTime += 40;
+              callbacks.forEach((callback) => callback(frameTime));
+            }
+          }
+
+          window.setTimeout(() => {
+            doc.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                bubbles: true,
+                key: "ArrowUp",
+              }),
+            );
+            pumpFrames(12);
+            doc.dispatchEvent(
+              new KeyboardEvent("keyup", {
+                bubbles: true,
+                key: "ArrowUp",
+              }),
+            );
+            const afterUpTop = percent(
+              gameWindow.getComputedStyle(ana).top,
+              sceneBox.height,
+            );
+            const afterUpLeft = percent(
+              gameWindow.getComputedStyle(ana).left,
+              sceneBox.width,
+            );
+            const afterUpSrc = ana.getAttribute("src");
+
+            const classroom = doc.getElementById("classroomLayer");
+            const classroomBox = classroom.getBoundingClientRect();
+            const targetLeft = 60;
+            const targetTop = 76;
+            classroom.dispatchEvent(
+              new MouseEvent("click", {
+                bubbles: true,
+                clientX:
+                  classroomBox.left + classroomBox.width * (targetLeft / 100),
+                clientY:
+                  classroomBox.top + classroomBox.height * (targetTop / 100),
+              }),
+            );
+            const markerVisible = doc
+              .getElementById("walkMarker")
+              .classList.contains("is-visible");
+            pumpFrames(80);
+
+            result.textContent = encodeURIComponent(
+              JSON.stringify({
+                afterClickLeft: percent(
+                  gameWindow.getComputedStyle(ana).left,
+                  sceneBox.width,
+                ),
+                afterClickTop: percent(
+                  gameWindow.getComputedStyle(ana).top,
+                  sceneBox.height,
+                ),
+                afterUpLeft,
+                afterUpSrc,
+                afterUpTop,
+                afterClickSrc: ana.getAttribute("src"),
+                initialTop,
+                markerVisible,
+                targetLeft,
+                targetTop,
+              }),
+            );
+          }, 120);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

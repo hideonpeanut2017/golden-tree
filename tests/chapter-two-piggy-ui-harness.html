@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chapter Two Piggy UI Harness</title>
+    <style>
+      iframe {
+        width: 1280px;
+        height: 900px;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const savedState = {
+        scene: "classroom",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoPhase: "piggy-available",
+        activeChapterDialogue: null,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoPresent: true,
+        mateoEventCompleted: true,
+        mateoHasTowerKey: true,
+        mateoTreeQuestionCompleted: true,
+        mateoExchangeOfferCompleted: true,
+        piggyBankAvailable: true,
+        piggyBankBroken: false,
+        groundCoinCount: 0,
+        lecternBookVisible: true,
+        ivoTalkCompleted: true,
+        ivoExitPending: false,
+        ivoReturnPending: false,
+        ivoReturning: false,
+        ivoReturned: true,
+        flowerTalkCompleted: true,
+        towerEntered: false,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          doc.getElementById("anaDeskHotspot").click();
+
+          window.setTimeout(() => {
+            const piggySlot = doc.querySelector(
+              '.item-slot[data-item="piggy-bank"]',
+            );
+            const start = piggySlot.getBoundingClientRect();
+            const classroom = doc.getElementById("classroomLayer");
+            const drop = classroom.getBoundingClientRect();
+            const startX = start.left + start.width / 2;
+            const startY = start.top + start.height / 2;
+            const endX = drop.left + drop.width * 0.5;
+            const endY = drop.top + drop.height * 0.82;
+
+            piggySlot.dispatchEvent(
+              new PointerEvent("pointerdown", {
+                bubbles: true,
+                clientX: startX,
+                clientY: startY,
+                pointerId: 1,
+              }),
+            );
+            doc.dispatchEvent(
+              new PointerEvent("pointermove", {
+                bubbles: true,
+                clientX: endX,
+                clientY: endY,
+                pointerId: 1,
+              }),
+            );
+            doc.dispatchEvent(
+              new PointerEvent("pointerup", {
+                bubbles: true,
+                clientX: endX,
+                clientY: endY,
+                pointerId: 1,
+              }),
+            );
+
+            window.setTimeout(() => {
+              const coinsVisible = !doc.getElementById(
+                "groundCoinsHotspot",
+              ).hidden;
+              const piggyGone = !doc.querySelector(
+                '.item-slot[data-item="piggy-bank"]',
+              );
+              doc.getElementById("groundCoinsHotspot").click();
+              window.setTimeout(() => {
+                const coinSlot = doc.querySelector(
+                  '.item-slot[data-item="coin"]',
+                );
+                result.textContent = encodeURIComponent(
+                  JSON.stringify({
+                    coinCount: coinSlot?.dataset.count || "",
+                    coinCountText:
+                      coinSlot?.querySelector(".item-count")?.textContent || "",
+                    coinsVisible,
+                    piggyGone,
+                  }),
+                );
+              }, 100);
+            }, 120);
+          }, 120);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Exterior Bounds Harness</title>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const savedState = {
+        scene: "exterior",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf", "tower-key"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoPhase: "key-acquired",
+        activeChapterDialogue: null,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoPresent: true,
+        mateoEventCompleted: true,
+        mateoHasTowerKey: false,
+        mateoTreeQuestionCompleted: true,
+        mateoExchangeOfferCompleted: true,
+        piggyBankAvailable: false,
+        piggyBankBroken: true,
+        groundCoinCount: 0,
+        lecternBookVisible: true,
+        ivoTalkCompleted: true,
+        ivoExitPending: false,
+        ivoReturnPending: false,
+        ivoReturning: false,
+        ivoReturned: true,
+        flowerTalkCompleted: true,
+        towerEntered: false,
+        towerUnlocked: false,
+        towerCabinetMoved: false,
+        crackViewOpen: false,
+        crackViewSeen: false,
+        chapterTwoComplete: false,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom", "exterior"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          const pendingFrames = [];
+          win.requestAnimationFrame = (callback) => {
+            pendingFrames.push(callback);
+            return pendingFrames.length;
+          };
+          let time = performance.now();
+          function pump(count) {
+            for (let i = 0; i < count; i += 1) {
+              const callbacks = pendingFrames.splice(0);
+              time += 40;
+              callbacks.forEach((callback) => callback(time));
+            }
+          }
+          window.setTimeout(() => {
+            doc.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                bubbles: true,
+                key: "ArrowUp",
+              }),
+            );
+            pump(100);
+            doc.dispatchEvent(
+              new KeyboardEvent("keyup", {
+                bubbles: true,
+                key: "ArrowUp",
+              }),
+            );
+            const sceneBox = doc.getElementById("scene").getBoundingClientRect();
+            const ana = doc.getElementById("classroomAnaSprite");
+            const top = Number.parseFloat(
+              win.getComputedStyle(ana).top,
+            ) / sceneBox.height * 100;
+            result.textContent = encodeURIComponent(JSON.stringify({ top }));
+          }, 120);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

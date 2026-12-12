@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chapter Three Opening UI Harness</title>
+    <style>
+      iframe { width: 1280px; height: 900px; border: 0; }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const savedState = {
+        scene: "tower",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf", "tower-key"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoPhase: "chapter-complete",
+        chapterThreeStarted: false,
+        chapterThreePhase: "awakening",
+        activeChapterDialogue: null,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoPresent: true,
+        mateoEventCompleted: true,
+        mateoHasTowerKey: false,
+        mateoTreeQuestionCompleted: true,
+        mateoExchangeOfferCompleted: true,
+        piggyBankAvailable: false,
+        piggyBankBroken: true,
+        groundCoinCount: 0,
+        lecternBookVisible: true,
+        ivoTalkCompleted: true,
+        ivoExitPending: false,
+        ivoReturnPending: false,
+        ivoReturning: false,
+        ivoReturned: true,
+        flowerTalkCompleted: true,
+        towerEntered: true,
+        towerUnlocked: true,
+        towerCabinetMoved: true,
+        crackViewOpen: false,
+        crackWorldState: "barren",
+        crackOpeningSeen: false,
+        crackOpeningDialogueCompleted: false,
+        crackTransformationCompleted: false,
+        crackViewSeen: false,
+        chapterTwoComplete: true,
+        adultAnaAwakened: false,
+        bareTreeVisible: false,
+        chapterThreeExploreUnlocked: false,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom", "exterior", "tower"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          doc.getElementById("towerCrackHotspot").click();
+          const viewerOpen = !doc.getElementById("crackViewer").hidden;
+          const barrenVisible = !doc.getElementById("crackBarrenImage").hidden;
+          const chapterCardVisible =
+            !doc.getElementById("chapterCard").hidden;
+          const chapterTitle =
+            doc.getElementById("chapterTitle").textContent;
+          const reviewOpeningHidden =
+            doc.getElementById("reviewOpeningButton").hidden;
+          const dialogueBeforeIntro =
+            doc.getElementById("crackDialogueText").textContent;
+          doc.getElementById("continueButton").click();
+          const realizationText =
+            doc.getElementById("crackDialogueText").textContent;
+          const globalDialogueHidden =
+            doc.getElementById("dialogueBox").hidden;
+          const closeHiddenDuringOpening =
+            doc.getElementById("crackCloseButton").hidden;
+          doc.getElementById("crackDialogueNext").click();
+
+          window.setTimeout(() => {
+            const snowImage = doc.querySelector(".crack-snow-art");
+            const snowVisible = !doc.getElementById("crackSnowWorld").hidden;
+            const snowImageLoaded =
+              snowImage.complete && snowImage.naturalWidth > 0;
+            const snowFirstLine =
+              doc.getElementById("crackDialogueText").textContent;
+            const treeVisible = !doc.getElementById("bareTreeArt").hidden;
+            const closeHiddenDuringMonologues =
+              doc.getElementById("crackCloseButton").hidden;
+            const adultStillHidden =
+              doc.getElementById("adultWorldAnaSprite").hidden;
+            doc.getElementById("crackDialogueNext").click();
+            doc.getElementById("crackDialogueNext").click();
+            const treeDialogue =
+              doc.getElementById("crackDialogueText").textContent;
+            const closeHiddenBeforeFinalLine =
+              doc.getElementById("crackCloseButton").hidden;
+            doc.getElementById("crackDialogueNext").click();
+
+            window.setTimeout(() => {
+              const persisted = JSON.parse(
+                win.localStorage.getItem("golden-tree-save-v2"),
+              );
+              const closeVisibleAfterMonologues =
+                !doc.getElementById("crackCloseButton").hidden;
+              const adultVisible = !doc.getElementById(
+                "adultWorldAnaSprite",
+              ).hidden;
+              const childHidden =
+                doc.getElementById("classroomAnaSprite").hidden;
+              doc.getElementById("crackCloseButton").click();
+              const viewerHiddenAfterClose =
+                doc.getElementById("crackViewer").hidden;
+              result.textContent = encodeURIComponent(
+                JSON.stringify({
+                  adultStillHidden,
+                  adultVisible,
+                  barrenVisible,
+                chapterCardVisible,
+                chapterTitle,
+                  childHidden,
+                  closeHiddenBeforeFinalLine,
+                  closeHiddenDuringMonologues,
+                  closeHiddenDuringOpening,
+                  closeVisibleAfterMonologues,
+                  crackOwnAnaAbsent: !doc.getElementById("snowAnaSprite"),
+                  globalDialogueHidden,
+                dialogueBeforeIntro,
+                  persistedAdultAna: persisted.adultAnaAwakened,
+                  persistedExploreUnlocked: persisted.chapterThreeExploreUnlocked,
+                  persistedWorld: persisted.crackWorldState,
+                  realizationText,
+                reviewOpeningHidden,
+                  snowFirstLine,
+                  snowImageLoaded,
+                  snowVisible,
+                  stayedInTower: !doc.getElementById("towerLayer").hidden,
+                  treeDialogue,
+                  treeVisible,
+                  viewerHiddenAfterClose,
+                  viewerOpen,
+                }),
+              );
+            }, 220);
+          }, 2800);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

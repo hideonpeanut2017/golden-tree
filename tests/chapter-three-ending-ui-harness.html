@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chapter Three Ending UI Harness</title>
+    <style>
+      iframe { width: 1280px; height: 900px; border: 0; }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const savedState = {
+        scene: "cemetery",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["bird"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoComplete: true,
+        chapterThreeStarted: true,
+        chapterThreePhase: "ending",
+        activeChapterDialogue: null,
+        adultAnaAwakened: true,
+        bareTreeVisible: true,
+        chapterThreeExploreUnlocked: true,
+        arzaduFlowerCollected: true,
+        goldenTreeLeftLeavesPlaced: true,
+        goldenTreeRightLeavesPlaced: true,
+        arzaduFlowerPlaced: true,
+        goldenTreePuzzleCompleted: true,
+        endingStarted: true,
+        cemeteryGoldenTreeVisible: true,
+        birdPlaced: false,
+        birdFlightCompleted: false,
+        gameCompleted: false,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoPresent: true,
+        mateoEventCompleted: true,
+        towerEntered: true,
+        towerUnlocked: true,
+        towerCabinetMoved: true,
+        crackViewOpen: false,
+        crackWorldState: "snowTree",
+        crackOpeningSeen: true,
+        crackOpeningDialogueCompleted: true,
+        crackTransformationCompleted: true,
+        crackViewSeen: true,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom", "exterior", "tower"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          const treeVisible = !doc.getElementById("cemeteryGoldenTree").hidden;
+          doc.getElementById("cemeteryGoldenTreeHotspot").click();
+          const memoryText = doc.getElementById("dialogueText").textContent;
+          doc.getElementById("dialogueNext").click();
+
+          window.setTimeout(() => {
+            const birdSlot = doc.querySelector('.item-slot[data-item="bird"]');
+            const dialogueHiddenBeforeDrag =
+              doc.getElementById("dialogueBox").hidden;
+            const tree = doc.getElementById("cemeteryGoldenTreeHotspot");
+            const birdRect = birdSlot.getBoundingClientRect();
+            const treeRect = tree.getBoundingClientRect();
+            const treeHit = doc.elementFromPoint(
+              treeRect.left + treeRect.width / 2,
+              treeRect.top + treeRect.height / 2,
+            );
+            birdSlot.dispatchEvent(
+              new PointerEvent("pointerdown", {
+                bubbles: true,
+                clientX: birdRect.left + birdRect.width / 2,
+                clientY: birdRect.top + birdRect.height / 2,
+                pointerId: 12,
+              }),
+            );
+            doc.dispatchEvent(
+              new PointerEvent("pointerup", {
+                bubbles: true,
+                clientX: treeRect.left + treeRect.width / 2,
+                clientY: treeRect.top + treeRect.height / 2,
+                pointerId: 12,
+              }),
+            );
+
+            window.setTimeout(() => {
+              const bird = doc.getElementById("endingBird");
+              const gildingStarted =
+                bird.classList.contains("is-gilded") &&
+                !bird.classList.contains("is-flying");
+              const gildingTransition =
+                win.getComputedStyle(bird).transitionDuration;
+              window.setTimeout(() => {
+                const flyingStarted =
+                  bird.classList.contains("is-gilded") &&
+                  bird.classList.contains("is-flying");
+                const flightDuration =
+                  win.getComputedStyle(bird).animationDuration;
+                window.setTimeout(() => {
+                  const finalDialogue =
+                    doc.getElementById("dialogueText").textContent;
+                  const birdRemoved = !doc.querySelector(
+                    '.item-slot[data-item="bird"]',
+                  );
+                  doc.getElementById("dialogueNext").click();
+                  window.setTimeout(() => {
+                    result.textContent = encodeURIComponent(
+                      JSON.stringify({
+                        birdRemoved,
+                        dialogueHiddenBeforeDrag,
+                        finalDialogue,
+                        finalScreenVisible:
+                          !doc.getElementById("finalScreen").hidden,
+                        flyingStarted,
+                        flightDuration,
+                        gildingTransition,
+                        gildingStarted,
+                        memoryText,
+                        treeHit: treeHit?.id || treeHit?.className || "",
+                        treeHidden: tree.hidden,
+                        treeRect: {
+                          left: treeRect.left,
+                          top: treeRect.top,
+                          width: treeRect.width,
+                          height: treeRect.height,
+                        },
+                        treeVisible,
+                      }),
+                    );
+                  }, 900);
+                }, 8200);
+              }, 2500);
+            }, 180);
+          }, 100);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

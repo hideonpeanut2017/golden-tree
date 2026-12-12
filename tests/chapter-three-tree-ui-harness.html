@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chapter Three Tree UI Harness</title>
+    <style>
+      iframe { width: 1280px; height: 900px; border: 0; }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const savedState = {
+        scene: "tower",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: [
+          "golden-leaf",
+          "golden-leaf-ivo",
+          "arzadu-flower",
+          "bird",
+        ],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoComplete: true,
+        chapterThreeStarted: true,
+        chapterThreePhase: "free-explore",
+        activeChapterDialogue: null,
+        adultAnaAwakened: true,
+        bareTreeVisible: true,
+        crackViewOpen: true,
+        crackWorldState: "snowTree",
+        crackOpeningSeen: true,
+        crackOpeningDialogueCompleted: true,
+        crackTransformationCompleted: true,
+        chapterThreeExploreUnlocked: true,
+        arzaduFlowerCollected: true,
+        goldenTreeLeftLeavesPlaced: false,
+        goldenTreeRightLeavesPlaced: false,
+        arzaduFlowerPlaced: false,
+        goldenTreePuzzleCompleted: false,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoPresent: true,
+        mateoEventCompleted: true,
+        towerEntered: true,
+        towerUnlocked: true,
+        towerCabinetMoved: true,
+        crackViewSeen: true,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom", "exterior", "tower"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      let doc;
+      let win;
+
+      function drag(itemId, target) {
+        const slot = doc.querySelector(`.item-slot[data-item="${itemId}"]`);
+        const itemRect = slot.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        slot.dispatchEvent(
+          new PointerEvent("pointerdown", {
+            bubbles: true,
+            clientX: itemRect.left + itemRect.width / 2,
+            clientY: itemRect.top + itemRect.height / 2,
+            pointerId: 8,
+          }),
+        );
+        doc.dispatchEvent(
+          new PointerEvent("pointerup", {
+            bubbles: true,
+            clientX: targetRect.left + targetRect.width / 2,
+            clientY: targetRect.top + targetRect.height / 2,
+            pointerId: 8,
+          }),
+        );
+      }
+
+      function elementAtCenter(element) {
+        const rect = element.getBoundingClientRect();
+        return doc.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+        );
+      }
+
+      frame.addEventListener("load", () => {
+        win = frame.contentWindow;
+        doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          const sceneShell = doc.querySelector(".scene-shell");
+          const inventoryRail = doc.querySelector(".inventory-rail");
+          const crackViewer = doc.getElementById("crackViewer");
+          const sceneRect = sceneShell.getBoundingClientRect();
+          const inventoryRect = inventoryRail.getBoundingClientRect();
+          const crackRect = crackViewer.getBoundingClientRect();
+          const inventorySlot = doc.querySelector(
+            '.item-slot[data-item="golden-leaf"]',
+          );
+          const treeRect = doc
+            .getElementById("bareTreeArt")
+            .getBoundingClientRect();
+          const treeFrameRect = doc
+            .querySelector(".crack-world-frame")
+            .getBoundingClientRect();
+          const treeFitsFrame =
+            treeRect.top >= treeFrameRect.top - 1 &&
+            treeRect.bottom <= treeFrameRect.bottom + 1 &&
+            treeRect.left >= treeFrameRect.left - 1 &&
+            treeRect.right <= treeFrameRect.right + 1;
+          const leftTreeHit = elementAtCenter(
+            doc.getElementById("treeLeafLeftHotspot"),
+          );
+          const rightTreeHit = elementAtCenter(
+            doc.getElementById("treeLeafRightHotspot"),
+          );
+          const treeHotspotsClickable =
+            Boolean(
+              leftTreeHit &&
+                leftTreeHit.closest("#treeLeafLeftHotspot"),
+            ) &&
+            Boolean(
+              rightTreeHit &&
+                rightTreeHit.closest("#treeLeafRightHotspot"),
+            );
+          const canopyScale = (element) => {
+            const transform = win.getComputedStyle(element).transform;
+            return transform === "none"
+              ? 1
+              : new win.DOMMatrixReadOnly(transform).a;
+          };
+          let leftCanopyScale = 1;
+          let rightCanopyScale = 1;
+          let rightCanopyTranslateY = 0;
+          const inventoryHit = elementAtCenter(inventorySlot);
+          const inventoryStyles = win.getComputedStyle(inventoryRail);
+          const sceneStyles = win.getComputedStyle(sceneShell);
+          const crackStyles = win.getComputedStyle(crackViewer);
+          const gameShellStyles = win.getComputedStyle(
+            doc.getElementById("gameShell"),
+          );
+          const crackParentIsSceneShell =
+            crackViewer.parentElement === sceneShell;
+          const inventoryParentIsGameShell =
+            inventoryRail.parentElement === doc.getElementById("gameShell");
+          const crackMatchesScene =
+            Math.abs(crackRect.left - sceneRect.left) <= 1 &&
+            Math.abs(crackRect.top - sceneRect.top) <= 1 &&
+            Math.abs(crackRect.right - sceneRect.right) <= 1 &&
+            Math.abs(crackRect.bottom - sceneRect.bottom) <= 1;
+          const crackAvoidsInventory =
+            crackRect.right <= inventoryRect.left + 1;
+          const inventoryUnobstructed =
+            Boolean(
+              inventoryHit &&
+                inventoryHit.closest(".item-slot") === inventorySlot,
+            );
+
+          const itemRect = inventorySlot.getBoundingClientRect();
+          inventorySlot.dispatchEvent(
+            new PointerEvent("pointerdown", {
+              bubbles: true,
+              clientX: itemRect.left + itemRect.width / 2,
+              clientY: itemRect.top + itemRect.height / 2,
+              pointerId: 11,
+            }),
+          );
+          const wrongDropX = sceneRect.left + sceneRect.width * 0.72;
+          const wrongDropY = sceneRect.top + sceneRect.height * 0.82;
+          doc.dispatchEvent(
+            new PointerEvent("pointermove", {
+              bubbles: true,
+              clientX: wrongDropX,
+              clientY: wrongDropY,
+              pointerId: 11,
+            }),
+          );
+          const ghost = doc.querySelector(".drag-ghost");
+          const ghostFollowedPointer =
+            Boolean(ghost) &&
+            Math.abs(Number.parseFloat(ghost.style.left) - wrongDropX) <= 1 &&
+            Math.abs(Number.parseFloat(ghost.style.top) - wrongDropY) <= 1;
+          doc.dispatchEvent(
+            new PointerEvent("pointerup", {
+              bubbles: true,
+              clientX: wrongDropX,
+              clientY: wrongDropY,
+              pointerId: 11,
+            }),
+          );
+          const wrongDropPreservedItem = Boolean(
+            doc.querySelector('.item-slot[data-item="golden-leaf"]'),
+          );
+
+          drag("golden-leaf", doc.getElementById("treeLeafLeftHotspot"));
+          leftCanopyScale = canopyScale(doc.getElementById("goldCanopyLeft"));
+          const firstDialogue =
+            doc.getElementById("crackDialogueText").textContent;
+          const closeHiddenDuringFirstDialogue =
+            doc.getElementById("crackCloseButton").hidden;
+          doc.getElementById("crackDialogueNext").click();
+          const closeVisibleAfterFirstDialogue =
+            !doc.getElementById("crackCloseButton").hidden;
+          doc.getElementById("crackCloseButton").click();
+          const closedState = JSON.parse(
+            win.localStorage.getItem("golden-tree-save-v2"),
+          );
+          doc.getElementById("towerCrackHotspot").click();
+          const leftCanopyPreserved =
+            !doc.getElementById("goldCanopyLeft").hidden;
+          const reopeningHasNoDialogue =
+            doc.getElementById("crackDialogue").hidden;
+
+          drag("golden-leaf", doc.getElementById("treeLeafRightHotspot"));
+          rightCanopyScale = canopyScale(doc.getElementById("goldCanopyRight"));
+          const rightCanopyTransform = win.getComputedStyle(
+            doc.getElementById("goldCanopyRight"),
+          ).transform;
+          rightCanopyTranslateY =
+            rightCanopyTransform === "none"
+              ? 0
+              : new win.DOMMatrixReadOnly(rightCanopyTransform).f;
+          const secondDialogue =
+            doc.getElementById("crackDialogueText").textContent;
+          doc.getElementById("crackDialogueNext").click();
+          drag("arzadu-flower", doc.getElementById("treeFlowerHotspot"));
+          const finalDialogue =
+            doc.getElementById("crackDialogueText").textContent;
+          const bothCanopies =
+            !doc.getElementById("goldCanopyLeft").hidden &&
+            !doc.getElementById("goldCanopyRight").hidden;
+          const restored = doc
+            .getElementById("crackSnowWorld")
+            .classList.contains("is-tree-restored");
+          const flowerRemoved = !doc.querySelector(
+            '.item-slot[data-item="arzadu-flower"]',
+          );
+          const leavesRemoved = !doc.querySelector(
+            '.item-slot[data-item="golden-leaf"]',
+          );
+          const closeHiddenWhileTreeFinishes =
+            doc.getElementById("crackCloseButton").hidden;
+          doc.getElementById("crackDialogueNext").click();
+
+          window.setTimeout(() => {
+            const finalState = JSON.parse(
+              win.localStorage.getItem("golden-tree-save-v2"),
+            );
+            result.textContent = encodeURIComponent(
+              JSON.stringify({
+                adultAnaVisible:
+                  !doc.getElementById("playerSprite").hidden,
+                crackBackdropFilter: crackStyles.backdropFilter,
+                crackViewerCount:
+                  doc.querySelectorAll("#crackViewer").length,
+                ariaModal: crackViewer.getAttribute("aria-modal"),
+                bothCanopies,
+                cemeteryVisible: !doc.getElementById("cemeteryLayer").hidden,
+                cemeteryTreeVisible:
+                  !doc.getElementById("cemeteryGoldenTree").hidden,
+                closeHiddenDuringFirstDialogue,
+                closeHiddenWhileTreeFinishes,
+                closeVisibleAfterFirstDialogue,
+                crackAvoidsInventory,
+                crackMatchesScene,
+                crackParentIsSceneShell,
+                closedLeftLeaves: closedState.goldenTreeLeftLeavesPlaced,
+                closedViewer: closedState.crackViewOpen,
+                finalAdultAna: finalState.adultAnaAwakened,
+                finalDialogue,
+                finalEndingStarted: finalState.endingStarted,
+                firstDialogue,
+                flowerRemoved,
+                ghostFollowedPointer,
+                gameShellBackdropFilter: gameShellStyles.backdropFilter,
+                gameShellFilter: gameShellStyles.filter,
+                inventoryParentIsGameShell,
+                inventoryBackdropFilter: inventoryStyles.backdropFilter,
+                inventoryFilter: inventoryStyles.filter,
+                inventoryUnobstructed,
+                inventoryZIndex: inventoryStyles.zIndex,
+                leftCanopyScale,
+                leavesRemoved,
+                leftCanopyPreserved,
+                reopeningHasNoDialogue,
+                restored,
+                sceneIsolation: sceneStyles.isolation,
+                secondDialogue,
+                rightCanopyScale,
+                rightCanopyTranslateY,
+                treeFitsFrame,
+                treeHotspotsClickable,
+                viewerHiddenAtEnd: doc.getElementById("crackViewer").hidden,
+                wrongDropPreservedItem,
+                blackoutHidden:
+                  doc.getElementById("blackoutOverlay").hidden,
+              }),
+            );
+          }, 4300);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

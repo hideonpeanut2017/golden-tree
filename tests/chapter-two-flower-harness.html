@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chapter Two Arzadu Flower Harness</title>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const savedState = {
+        scene: "exterior",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf", "tower-key"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoPhase: "tower-unlocked",
+        chapterThreeStarted: false,
+        chapterThreePhase: "inactive",
+        activeChapterDialogue: null,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoPresent: true,
+        mateoEventCompleted: true,
+        mateoHasTowerKey: false,
+        mateoTreeQuestionCompleted: true,
+        mateoExchangeOfferCompleted: true,
+        piggyBankAvailable: false,
+        piggyBankBroken: true,
+        groundCoinCount: 0,
+        lecternBookVisible: true,
+        ivoTalkCompleted: true,
+        ivoExitPending: false,
+        ivoReturnPending: false,
+        ivoReturning: false,
+        ivoReturned: true,
+        flowerTalkCompleted: true,
+        towerEntered: false,
+        towerUnlocked: true,
+        towerCabinetMoved: false,
+        crackViewOpen: false,
+        crackWorldState: "barren",
+        crackOpeningSeen: false,
+        crackOpeningDialogueCompleted: false,
+        crackTransformationCompleted: false,
+        chapterTwoComplete: false,
+        adultAnaAwakened: false,
+        bareTreeVisible: false,
+        chapterThreeExploreUnlocked: false,
+        arzaduFlowerCollected: false,
+        goldenTreeLeftLeavesPlaced: false,
+        goldenTreeRightLeavesPlaced: false,
+        arzaduFlowerPlaced: false,
+        goldenTreePuzzleCompleted: false,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom", "exterior", "tower"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          const flowerHotspot = doc.getElementById("arzaduFlowerHotspot");
+          const flowerbed = doc.getElementById("schoolFlowerbed");
+          const exteriorRect = doc
+            .getElementById("exteriorLayer")
+            .getBoundingClientRect();
+          const flowerbedRect = flowerbed.getBoundingClientRect();
+          const flowerRect = flowerHotspot.getBoundingClientRect();
+          const anaSprite = doc.getElementById("classroomAnaSprite");
+          const flowerbedZ = Number(win.getComputedStyle(flowerbed).zIndex);
+          const flowerHotspotZ = Number(
+            win.getComputedStyle(flowerHotspot).zIndex,
+          );
+          const anaZ = Number(win.getComputedStyle(anaSprite).zIndex);
+          const flowerVisibleBefore = !flowerHotspot.hidden;
+          const flowerbedVisibleBefore = Boolean(
+            flowerbed.complete && flowerbed.naturalWidth > 0,
+          );
+          const flowerInsideFlowerbed =
+            flowerRect.left + flowerRect.width / 2 >= flowerbedRect.left &&
+            flowerRect.left + flowerRect.width / 2 <= flowerbedRect.right &&
+            flowerRect.top + flowerRect.height / 2 >= flowerbedRect.top &&
+            flowerRect.top + flowerRect.height / 2 <= flowerbedRect.bottom;
+          const nearWallBand =
+            (flowerbedRect.top - exteriorRect.top) / exteriorRect.height >=
+              0.6 &&
+            (flowerbedRect.top - exteriorRect.top) / exteriorRect.height <=
+              0.75;
+          flowerHotspot.click();
+          const persisted = JSON.parse(
+            win.localStorage.getItem("golden-tree-save-v2"),
+          );
+          result.textContent = encodeURIComponent(
+            JSON.stringify({
+              adultStillAsleep: persisted.adultAnaAwakened,
+              chapterThreeExploreUnlocked:
+                persisted.chapterThreeExploreUnlocked,
+              flowerCollected: persisted.arzaduFlowerCollected,
+                flowerBelowAna: flowerbedZ < anaZ && flowerHotspotZ < anaZ,
+              flowerInsideFlowerbed,
+              flowerHiddenAfterCollect: flowerHotspot.hidden,
+              flowerInInventory: persisted.inventory.includes("arzadu-flower"),
+              flowerbedStillVisible: Boolean(
+                flowerbed.complete &&
+                  flowerbed.naturalWidth > 0 &&
+                  !flowerbed.hidden,
+              ),
+              flowerbedVisibleBefore,
+              flowerVisibleBefore,
+                flowerbedZ,
+                flowerHotspotZ,
+              inventoryItemVisible: Boolean(
+                doc.querySelector('.item-slot[data-item="arzadu-flower"]'),
+              ),
+              nearWallBand,
+                anaZ,
+              treePuzzleLocked:
+                !persisted.chapterThreeExploreUnlocked &&
+                !persisted.goldenTreePuzzleCompleted,
+            }),
+          );
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

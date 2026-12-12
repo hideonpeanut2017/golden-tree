@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chapter Two Ending UI Harness</title>
+    <style>
+      iframe {
+        width: 1280px;
+        height: 900px;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const savedState = {
+        scene: "tower",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf", "tower-key"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoPhase: "crack-visible",
+        activeChapterDialogue: null,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoPresent: true,
+        mateoEventCompleted: true,
+        mateoHasTowerKey: false,
+        mateoTreeQuestionCompleted: true,
+        mateoExchangeOfferCompleted: true,
+        piggyBankAvailable: false,
+        piggyBankBroken: true,
+        groundCoinCount: 0,
+        lecternBookVisible: true,
+        ivoTalkCompleted: true,
+        ivoExitPending: false,
+        ivoReturnPending: false,
+        ivoReturning: false,
+        ivoReturned: true,
+        flowerTalkCompleted: true,
+        towerEntered: true,
+        towerCabinetMoved: true,
+        crackViewOpen: false,
+        crackWorldState: "barren",
+        crackOpeningSeen: false,
+        crackOpeningDialogueCompleted: false,
+        crackTransformationCompleted: false,
+        chapterTwoComplete: false,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom", "exterior", "tower"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          doc.getElementById("towerCrackHotspot").click();
+          const viewerVisible = !doc.getElementById("crackViewer").hidden;
+          const chapterCardVisible =
+            !doc.getElementById("chapterCard").hidden;
+          const chapterTitle =
+            doc.getElementById("chapterTitle").textContent;
+          const dialogueBeforeIntro =
+            doc.getElementById("crackDialogueText").textContent;
+          doc.getElementById("continueButton").click();
+          const closeHidden = doc.getElementById("crackCloseButton").hidden;
+          const viewTextRemoved = !doc.querySelector(".crack-view-copy");
+          const interactionNote = doc.getElementById("interactionNote");
+          const interactionNoteHidden =
+            interactionNote.classList.contains("is-hidden") &&
+            interactionNote.textContent === "";
+          const plainImage = doc.getElementById("crackBarrenImage");
+          const imageLoaded =
+            plainImage.complete &&
+            plainImage.naturalWidth === 1536 &&
+            plainImage.naturalHeight === 864;
+          const globalDialogueHidden =
+            doc.getElementById("dialogueBox").hidden;
+          const childAnaVisible =
+            !doc.getElementById("classroomAnaSprite").hidden;
+          doc.getElementById("crackCloseButton").click();
+
+          window.setTimeout(() => {
+            const viewerHiddenAfterClose =
+              doc.getElementById("crackViewer").hidden;
+            const persisted = JSON.parse(
+              win.localStorage.getItem("golden-tree-save-v2"),
+            );
+            result.textContent = encodeURIComponent(
+              JSON.stringify({
+                childAnaVisible,
+                chapterCardVisible,
+                chapterTitle,
+                closeHidden,
+                dialogueBeforeIntro,
+                globalDialogueHidden,
+                imageLoaded,
+                interactionNoteHidden,
+                realizationSpeaker:
+                  doc.getElementById("crackDialogueSpeaker").textContent,
+                realizationText:
+                  doc.getElementById("crackDialogueText").textContent,
+                savedCrackOpen: persisted.crackViewOpen,
+                savedWorld: persisted.crackWorldState,
+                stayedInTower: !doc.getElementById("towerLayer").hidden,
+                viewerHiddenAfterClose,
+                viewerVisible,
+                viewTextRemoved,
+              }),
+            );
+          }, 120);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Exterior transition harness</title>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const result = document.getElementById("result");
+      const frame = document.getElementById("game");
+      let loadedSavedState = false;
+      const savedState = {
+        scene: "classroom",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf", "tower-key"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoPhase: "key-acquired",
+        activeChapterDialogue: null,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: true,
+        ivoLocation: "classroom",
+        mateoEventCompleted: true,
+        ivoTalkCompleted: true,
+        ivoExitPending: false,
+        ivoReturnPending: false,
+        ivoReturning: false,
+        ivoReturned: true,
+        flowerTalkCompleted: true,
+        towerUnlocked: false,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom", "exterior"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const gameWindow = frame.contentWindow;
+        const doc = frame.contentDocument;
+
+        if (!loadedSavedState) {
+          loadedSavedState = true;
+          gameWindow.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          gameWindow.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          doc.getElementById("rightDoorHotspot").click();
+
+          window.setTimeout(() => {
+            const exteriorLayer = doc.getElementById("exteriorLayer");
+            const exteriorVisible = Boolean(exteriorLayer && !exteriorLayer.hidden);
+            const classroomHidden = doc.getElementById("classroomLayer").hidden;
+            const keySlot = doc.querySelector('.item-slot[data-item="tower-key"]');
+            const towerDoor = doc.getElementById("exteriorTowerDoorHotspot");
+            const keyRect = keySlot.getBoundingClientRect();
+            const doorRect = towerDoor.getBoundingClientRect();
+            keySlot.dispatchEvent(
+              new PointerEvent("pointerdown", {
+                bubbles: true,
+                clientX: keyRect.left + keyRect.width / 2,
+                clientY: keyRect.top + keyRect.height / 2,
+                pointerId: 4,
+              }),
+            );
+            doc.dispatchEvent(
+              new PointerEvent("pointerup", {
+                bubbles: true,
+                clientX: doorRect.left + doorRect.width / 2,
+                clientY: doorRect.top + doorRect.height / 2,
+                pointerId: 4,
+              }),
+            );
+
+            window.setTimeout(() => {
+              const keyConsumed = !doc.querySelector(
+                '.item-slot[data-item="tower-key"]',
+              );
+              towerDoor.click();
+              window.setTimeout(() => {
+              const currentExterior = doc.getElementById("exteriorLayer");
+              const towerLayer = doc.getElementById("towerLayer");
+              const stillOutside = Boolean(
+                currentExterior && !currentExterior.hidden,
+              );
+              const towerHidden = !towerLayer || towerLayer.hidden;
+              result.textContent = encodeURIComponent(
+                JSON.stringify({
+                  classroomHidden,
+                  exteriorVisible,
+                  keyConsumed,
+                  stillOutside,
+                  toast: doc.getElementById("toast").textContent,
+                  towerHidden,
+                }),
+              );
+              }, 100);
+            }, 100);
+          }, 150);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

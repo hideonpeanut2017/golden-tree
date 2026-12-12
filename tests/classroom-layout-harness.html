@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Classroom layout harness</title>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const result = document.getElementById("result");
+      const frame = document.getElementById("game");
+
+      frame.addEventListener("load", () => {
+        window.setTimeout(() => {
+          const doc = frame.contentDocument;
+          const actorIds = [
+            "classroomAnaSprite",
+            "mateoSprite",
+            "leocadiaSprite",
+            "ivoSprite",
+          ];
+          const sceneBox = doc.getElementById("scene").getBoundingClientRect();
+          const axisPercent = (value, size) =>
+            value.endsWith("%")
+              ? Number.parseFloat(value)
+              : Number.parseFloat(value) / size * 100;
+          const actors = Object.fromEntries(actorIds.map((id) => {
+            const styles = doc.defaultView.getComputedStyle(doc.getElementById(id));
+            return [
+              id,
+              {
+                left: axisPercent(styles.left, sceneBox.width),
+                top: axisPercent(styles.top, sceneBox.height),
+                z: Number(styles.zIndex),
+              },
+            ];
+          }));
+          result.textContent = encodeURIComponent(JSON.stringify({ actors }));
+        }, 300);
+      });
+    </script>
+  </body>
+</html>

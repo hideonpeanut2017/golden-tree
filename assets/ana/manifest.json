@@ -1,0 +1,57 @@
+{
+  "logicalSize": {
+    "width": 48,
+    "height": 64
+  },
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "frames": [
+    "idle",
+    "step-a",
+    "step-b"
+  ],
+  "palette": {
+    "outline": "#211715",
+    "outlineSoft": "#35221d",
+    "hairDark": "#34201b",
+    "hair": "#4b2c23",
+    "hairLight": "#6d4432",
+    "skin": "#d2a584",
+    "skinLight": "#e0b89a",
+    "skinShadow": "#aa735c",
+    "coat": "#372722",
+    "coatLight": "#513a30",
+    "coatShadow": "#281e1b",
+    "scarf": "#ded1b2",
+    "scarfShadow": "#b39f7e",
+    "skirt": "#271f1d",
+    "shoe": "#141110",
+    "leather": "#65402d",
+    "leatherLight": "#956140",
+    "brass": "#b88445",
+    "eye": "#243641",
+    "blush": "#a15f55",
+    "paper": "#cfbf9a",
+    "paperLight": "#e5d8b9",
+    "ink": "#4d3627",
+    "gold": "#c49437"
+  },
+  "files": [
+    "ana-down-idle.svg",
+    "ana-down-step-a.svg",
+    "ana-down-step-b.svg",
+    "ana-left-idle.svg",
+    "ana-left-step-a.svg",
+    "ana-left-step-b.svg",
+    "ana-right-idle.svg",
+    "ana-right-step-a.svg",
+    "ana-right-step-b.svg",
+    "ana-up-idle.svg",
+    "ana-up-step-a.svg",
+    "ana-up-step-b.svg"
+  ]
+}

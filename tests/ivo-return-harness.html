@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ivo return harness</title>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const result = document.getElementById("result");
+      const frame = document.getElementById("game");
+      let loadedSavedState = false;
+      const savedState = {
+        scene: "classroom",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        activeChapterDialogue: null,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: false,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoEventCompleted: true,
+        ivoTalkCompleted: true,
+        ivoExitPending: false,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: false,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom"],
+        completedEvents: ["chapter-one-ivo-exit"],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const gameWindow = frame.contentWindow;
+        const doc = frame.contentDocument;
+
+        if (!loadedSavedState) {
+          loadedSavedState = true;
+          gameWindow.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          gameWindow.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          doc.getElementById("classroomLeafHotspot").click();
+
+          const observations = {
+            sawBlack: false,
+            sawReturning: false,
+          };
+          let elapsed = 0;
+          function poll() {
+            elapsed += 50;
+            const blackout = doc.getElementById("blackoutOverlay");
+            const ivo = doc.getElementById("ivoSprite");
+            if (blackout?.classList.contains("is-black")) {
+              observations.sawBlack = true;
+            }
+            if (ivo.classList.contains("is-entering")) {
+              observations.sawReturning = true;
+            }
+
+            if (elapsed >= 5200) {
+              const blackout = doc.getElementById("blackoutOverlay");
+              const ivo = doc.getElementById("ivoSprite");
+              const finalVisible = !ivo.hidden;
+              const finalBlackHidden = Boolean(
+                blackout?.hidden || !blackout?.classList.contains("is-black"),
+              );
+              doc.getElementById("ivoHotspot").click();
+
+              window.setTimeout(() => {
+                result.textContent = encodeURIComponent(
+                  JSON.stringify({
+                    ...observations,
+                    dialogueSpeaker:
+                      doc.getElementById("dialogueSpeaker").textContent,
+                    dialogueText:
+                      doc.getElementById("dialogueText").textContent,
+                    finalBlackHidden,
+                    finalVisible,
+                  }),
+                );
+              }, 80);
+              return;
+            }
+            window.setTimeout(poll, 50);
+          }
+          poll();
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

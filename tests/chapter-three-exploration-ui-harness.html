@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chapter Three Exploration UI Harness</title>
+    <style>
+      iframe { width: 1280px; height: 900px; border: 0; }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const savedState = {
+        scene: "tower",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf", "bird"],
+        chapterStarted: true,
+        chapterOneActive: true,
+        chapterTwoActive: true,
+        chapterTwoComplete: true,
+        chapterThreeStarted: true,
+        chapterThreePhase: "free-explore",
+        activeChapterDialogue: null,
+        adultAnaAwakened: true,
+        bareTreeVisible: true,
+        crackViewOpen: true,
+        crackWorldState: "snowTree",
+        crackOpeningSeen: true,
+        crackOpeningDialogueCompleted: true,
+        crackTransformationCompleted: true,
+        chapterThreeExploreUnlocked: true,
+        arzaduFlowerCollected: false,
+        notebookCollected: true,
+        notebookOpen: false,
+        birdCollected: true,
+        doorbellRung: true,
+        ivoPresent: false,
+        ivoLocation: "tower",
+        mateoPresent: true,
+        mateoEventCompleted: true,
+        towerEntered: true,
+        towerUnlocked: true,
+        towerCabinetMoved: true,
+        crackViewSeen: true,
+        chapterGoldLeafAvailable: true,
+        chapterGoldLeafCollected: true,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom", "exterior", "tower"],
+        completedEvents: [],
+        hintMode: false,
+      };
+
+      frame.addEventListener("load", () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          const adultVisibleBeforeClose =
+            !doc.getElementById("adultWorldAnaSprite").hidden;
+          doc.getElementById("crackCloseButton").click();
+          const closedState = JSON.parse(
+            win.localStorage.getItem("golden-tree-save-v2"),
+          );
+          const viewerHiddenAfterClose =
+            doc.getElementById("crackViewer").hidden;
+          const towerVisible = !doc.getElementById("towerLayer").hidden;
+          const adultVisibleAfterClose =
+            !doc.getElementById("adultWorldAnaSprite").hidden;
+          const childHiddenAfterClose =
+            doc.getElementById("classroomAnaSprite").hidden;
+
+          doc.getElementById("towerCrackHotspot").click();
+          const reopenedState = JSON.parse(
+            win.localStorage.getItem("golden-tree-save-v2"),
+          );
+          const reopenedSnow =
+            !doc.getElementById("crackSnowWorld").hidden &&
+            doc.getElementById("crackBarrenImage").hidden;
+          const reopeningDialogueHidden =
+            doc.getElementById("crackDialogue").hidden;
+          doc.getElementById("crackCloseButton").click();
+          doc.getElementById("towerExitHotspot").click();
+          const exteriorVisible = !doc.getElementById("exteriorLayer").hidden;
+          const adultVisibleInExterior =
+            !doc.getElementById("adultWorldAnaSprite").hidden;
+          doc.getElementById("arzaduFlowerHotspot").click();
+          const finalState = JSON.parse(
+            win.localStorage.getItem("golden-tree-save-v2"),
+          );
+          const flowerCollected =
+            doc.getElementById("arzaduFlowerHotspot").hidden;
+          const flowerInInventory = Boolean(
+            doc.querySelector('.item-slot[data-item="arzadu-flower"]'),
+          );
+
+          window.setTimeout(() => {
+            result.textContent = encodeURIComponent(
+              JSON.stringify({
+                adultVisibleAfterClose,
+                adultVisibleBeforeClose,
+                adultVisibleInExterior,
+                childHiddenAfterClose,
+                closedCrackState: closedState.crackViewOpen,
+                exteriorVisible,
+                finalAdultState: finalState.adultAnaAwakened,
+                flowerCollected,
+                flowerInInventory,
+                reopenedCrackState: reopenedState.crackViewOpen,
+                reopenedSnow,
+                reopeningDialogueHidden,
+                towerVisible,
+                viewerHiddenAfterClose,
+              }),
+            );
+          }, 100);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

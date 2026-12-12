@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chapter Intro UI Harness</title>
+  </head>
+  <body>
+    <iframe id="game" src="../index.html"></iframe>
+    <pre id="result">pending</pre>
+    <script>
+      const frame = document.getElementById("game");
+      const result = document.getElementById("result");
+      let loaded = false;
+      const scenario = window.location.hash.slice(1) || "chapter1";
+      const baseState = {
+        scene: "classroom",
+        dialogueStep: null,
+        graveRead: true,
+        leafCollected: true,
+        inventory: ["golden-leaf"],
+        chapterStarted: true,
+        chapterOneActive: false,
+        chapterTwoActive: false,
+        chapterTwoPhase: "inactive",
+        chapterThreeStarted: false,
+        chapterThreePhase: "inactive",
+        chapterIntroSeen: [],
+        pendingChapterIntro: 1,
+        activeChapterDialogue: null,
+        notebookCollected: false,
+        notebookOpen: false,
+        birdCollected: false,
+        doorbellRung: false,
+        ivoPresent: false,
+        ivoLocation: "outside",
+        mateoPresent: true,
+        mateoEventCompleted: false,
+        mateoHasTowerKey: false,
+        mateoTreeQuestionCompleted: false,
+        mateoExchangeOfferCompleted: false,
+        piggyBankAvailable: false,
+        piggyBankBroken: false,
+        groundCoinCount: 0,
+        lecternBookVisible: false,
+        ivoTalkCompleted: false,
+        ivoExitPending: false,
+        ivoReturnPending: false,
+        ivoReturning: false,
+        ivoReturned: false,
+        flowerTalkCompleted: false,
+        towerEntered: false,
+        towerUnlocked: false,
+        towerCabinetMoved: false,
+        crackViewOpen: false,
+        crackWorldState: "barren",
+        crackOpeningSeen: false,
+        crackOpeningDialogueCompleted: false,
+        crackTransformationCompleted: false,
+        chapterTwoComplete: false,
+        adultAnaAwakened: false,
+        bareTreeVisible: false,
+        chapterThreeExploreUnlocked: false,
+        chapterGoldLeafAvailable: false,
+        chapterGoldLeafCollected: false,
+        classroomExit: "right",
+        unlockedMaps: ["cemetery", "classroom"],
+        completedEvents: [],
+        hintMode: false,
+      };
+      const savedState =
+        scenario === "chapter1"
+          ? baseState
+          : {
+              ...baseState,
+              chapterOneActive: true,
+              pendingChapterIntro: null,
+              doorbellRung: true,
+              mateoEventCompleted: true,
+              ivoTalkCompleted: true,
+              ivoReturned: true,
+              flowerTalkCompleted: true,
+            };
+
+      frame.addEventListener("load", () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        if (!loaded) {
+          loaded = true;
+          win.localStorage.setItem(
+            "golden-tree-save-v2",
+            JSON.stringify(savedState),
+          );
+          win.location.reload();
+          return;
+        }
+
+        window.setTimeout(() => {
+          doc.getElementById("startButton").click();
+          doc.getElementById("startScreen").hidden = true;
+          const delay = scenario === "chapter1" ? 250 : 3900;
+          window.setTimeout(() => {
+            const cardVisible = !doc.getElementById("chapterCard").hidden;
+            const number = doc.getElementById("chapterNumber").textContent;
+            const label = doc.getElementById("chapterLabel").textContent;
+            const title = doc.getElementById("chapterTitle").textContent;
+            const description =
+              doc.getElementById("chapterDescription").textContent;
+            const buttonText =
+              doc.getElementById("continueButton").textContent;
+            const reviewVisible =
+              !doc.getElementById("reviewOpeningButton").hidden;
+            const sceneRect = doc
+              .querySelector(".scene-shell")
+              .getBoundingClientRect();
+            const cardRect = doc
+              .getElementById("chapterCard")
+              .getBoundingClientRect();
+            const cardParentIsSceneShell =
+              doc.getElementById("chapterCard").parentElement ===
+              doc.querySelector(".scene-shell");
+            const cardFitsScene =
+              cardRect.left >= sceneRect.left - 1 &&
+              cardRect.right <= sceneRect.right + 1;
+            const dialogueBefore = doc.getElementById("dialogueBox").hidden
+              ? ""
+              : doc.getElementById("dialogueText").textContent;
+            doc.getElementById("continueButton").click();
+            const savedAfter = JSON.parse(
+              win.localStorage.getItem("golden-tree-save-v2"),
+            );
+            const dialogueAfter = doc.getElementById("dialogueBox").hidden
+              ? ""
+              : doc.getElementById("dialogueText").textContent;
+            result.textContent = encodeURIComponent(
+              JSON.stringify({
+                buttonText,
+                cardFitsScene,
+                cardVisible,
+                cardParentIsSceneShell,
+                chapterOneActive: savedAfter.chapterOneActive,
+                chapterTwoActive: savedAfter.chapterTwoActive,
+                description,
+                dialogueAfter,
+                dialogueBefore,
+                label,
+                number,
+                pendingChapterIntro: savedAfter.pendingChapterIntro,
+                reviewVisible,
+                seen: savedAfter.chapterIntroSeen,
+                title,
+              }),
+            );
+          }, delay);
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

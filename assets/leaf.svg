@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" role="img" aria-labelledby="title desc">
+  <title id="title">金色树叶</title>
+  <desc id="desc">一片带有暗色叶脉的发光金色树叶。</desc>
+  <defs>
+    <radialGradient id="gold" cx="43%" cy="35%" r="68%">
+      <stop offset="0" stop-color="#fff3a8"/>
+      <stop offset=".38" stop-color="#eac24c"/>
+      <stop offset=".72" stop-color="#ae741b"/>
+      <stop offset="1" stop-color="#68400e"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <path d="M83 185c-5-28-6-55-3-81" fill="none" stroke="#5c3b0d" stroke-width="7" stroke-linecap="round"/>
+  <path d="M79 120C27 108 9 69 20 25c42-8 75 21 73 66-1 15-6 25-14 35Z" fill="url(#gold)" stroke="#55380d" stroke-width="5" filter="url(#glow)"/>
+  <path d="M82 118C111 91 134 54 132 20c-32 5-53 35-50 78 1 10 3 17 8 24Z" fill="#b77c1d" stroke="#53370e" stroke-width="4"/>
+  <path d="M80 182c-2-41-3-84 0-128M78 101 38 62M79 83 51 35M81 102l30-39M83 82l30-38" fill="none" stroke="#6b470d" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+  <path d="M46 57c11 2 20 8 28 16M55 91c8 0 16 4 23 10M94 76c8-7 15-13 23-18" fill="none" stroke="#fff0a4" stroke-width="2" opacity=".55"/>
+</svg>
