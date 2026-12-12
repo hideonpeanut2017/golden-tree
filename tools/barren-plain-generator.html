@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Barren Plain Generator</title>
+    <style>
+      html, body { margin: 0; overflow: hidden; background: #12100e; }
+      canvas { display: block; width: 1536px; height: 864px; image-rendering: pixelated; }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" width="384" height="216"></canvas>
+    <script>
+      const ctx = document.getElementById("scene").getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      const random = (() => {
+        let value = 97231;
+        return () => {
+          value = (value * 1664525 + 1013904223) >>> 0;
+          return value / 4294967296;
+        };
+      })();
+      const rect = (x, y, w, h, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      };
+
+      rect(0, 0, 384, 55, "#71635b");
+      rect(0, 28, 384, 35, "#8d7765");
+      rect(0, 52, 384, 28, "#ae9075");
+      rect(0, 70, 384, 18, "#8f7761");
+      for (let y = 8; y < 77; y += 8) {
+        for (let x = (y % 16); x < 384; x += 31) {
+          rect(x, y, 14, 1, "rgba(222,199,169,.08)");
+        }
+      }
+
+      ctx.fillStyle = "#655442";
+      ctx.beginPath();
+      ctx.moveTo(0, 87);
+      for (let x = 0; x <= 384; x += 14) ctx.lineTo(x, 83 - Math.floor(random() * 7));
+      ctx.lineTo(384, 216);
+      ctx.lineTo(0, 216);
+      ctx.fill();
+
+      rect(0, 88, 384, 128, "#7b634a");
+      rect(0, 97, 384, 119, "#785f46");
+      rect(0, 112, 384, 104, "#6e5842");
+      rect(0, 139, 384, 77, "#66503c");
+
+      for (let y = 94; y < 216; y += 11) {
+        const inset = Math.floor((y - 90) * 0.45);
+        rect(0, y, 384, 1, "#554333");
+        rect(46 + inset, y + 3, 83, 1, "#8d7153");
+        rect(220 - inset / 2, y + 5, 76, 1, "#8d7153");
+      }
+
+      for (let i = 0; i < 180; i += 1) {
+        const x = Math.floor(random() * 384);
+        const y = 88 + Math.floor(random() * 126);
+        rect(x, y, 1 + Math.floor(random() * 4), 1, random() > 0.52 ? "#a08563" : "#4c3d30");
+      }
+      for (let i = 0; i < 22; i += 1) {
+        const x = 12 + Math.floor(random() * 360);
+        const y = 100 + Math.floor(random() * 106);
+        rect(x, y, 2 + Math.floor(random() * 4), 1, "#392f27");
+        rect(x + 1, y + 1, 1, 1, "#9b7b58");
+      }
+
+      for (let i = 0; i < 14; i += 1) {
+        const x = Math.floor(random() * 384);
+        const y = 96 + Math.floor(random() * 93);
+        rect(x, y, 1, 4 + Math.floor(random() * 7), "#4f4132");
+        rect(x + 2, y + 2, 1, 5 + Math.floor(random() * 7), "#5c4a37");
+      }
+
+      const snowMode =
+        new URLSearchParams(window.location.search).get("mode") === "snow";
+      if (snowMode) {
+        rect(0, 0, 384, 88, "rgba(108,124,138,.32)");
+        rect(0, 82, 384, 134, "rgba(218,226,226,.74)");
+        rect(0, 92, 384, 124, "rgba(232,236,234,.42)");
+        for (let y = 88; y < 216; y += 13) {
+          const drift = Math.floor((y - 88) * 0.32);
+          rect(drift, y, 384 - drift * 2, 7, "rgba(244,247,245,.42)");
+          rect(0, y + 8, 384, 2, "rgba(137,153,161,.18)");
+        }
+        for (let i = 0; i < 36; i += 1) {
+          const x = 8 + Math.floor(random() * 368);
+          const y = 94 + Math.floor(random() * 110);
+          rect(x, y, 2 + Math.floor(random() * 6), 1, "#7f898c");
+        }
+        for (let i = 0; i < 64; i += 1) {
+          const x = Math.floor(random() * 384);
+          const y = 6 + Math.floor(random() * 202);
+          rect(x, y, 1, 1, "rgba(250,251,248,.72)");
+        }
+      }
+
+      for (let i = 0; i < 15; i += 1) {
+        ctx.strokeStyle = `rgba(24,18,15,${0.022 + i * 0.006})`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(i, i, 384 - i * 2, 216 - i * 2);
+      }
+    </script>
+  </body>
+</html>

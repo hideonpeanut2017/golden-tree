@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tower Secret Library Pixel Generator</title>
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      canvas {
+        display: block;
+        width: 1536px;
+        height: 864px;
+        image-rendering: pixelated;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" width="384" height="216"></canvas>
+    <script>
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      const W = 384;
+      const H = 216;
+
+      const colors = {
+        ink: "#171311",
+        wallDark: "#43231f",
+        wall: "#5b3029",
+        brick: "#6d382e",
+        brickLight: "#81473a",
+        brickChipped: "#9b5a49",
+        mortar: "#2b1b19",
+        woodDark: "#2d1d15",
+        wood: "#4a2e1f",
+        woodLight: "#67452d",
+        woodHighlight: "#85603c",
+        floor: "#403832",
+        floorLight: "#5b5048",
+        floorDark: "#28231f",
+        dust: "#aa9070",
+        bookRed: "#6e3931",
+        bookBrown: "#755239",
+        bookOlive: "#626146",
+        bookBeige: "#b2a180",
+        bookDark: "#3d322a",
+        brass: "#b39153",
+        glow: "#bfa878",
+      };
+
+      function rect(x, y, width, height, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(
+          Math.round(x),
+          Math.round(y),
+          Math.round(width),
+          Math.round(height),
+        );
+      }
+
+      function seeded(seed) {
+        let value = seed >>> 0;
+        return () => {
+          value = (value * 1664525 + 1013904223) >>> 0;
+          return value / 4294967296;
+        };
+      }
+
+      const random = seeded(481516);
+
+      function brickWall() {
+        rect(0, 0, W, 157, colors.wallDark);
+        rect(0, 18, W, 139, colors.wall);
+
+        const brickH = 9;
+        const brickW = 29;
+        for (let row = 0, y = 19; y < 157; row += 1, y += brickH) {
+          const offset = row % 2 ? -15 : 0;
+          for (let x = offset; x < W; x += brickW) {
+            const base =
+              random() > 0.72
+                ? colors.brickLight
+                : random() > 0.2
+                  ? colors.brick
+                  : colors.wallDark;
+            rect(x + 1, y + 1, brickW - 3, brickH - 2, base);
+            if (random() > 0.75) {
+              rect(x + 4, y + 2, 3 + Math.floor(random() * 5), 1, colors.brickChipped);
+            }
+            if (random() > 0.86) {
+              rect(x + 8, y + 5, 2, 2, colors.mortar);
+            }
+          }
+          rect(0, y, W, 1, colors.mortar);
+        }
+
+        for (let y = 24; y < 150; y += 16) {
+          for (let x = (y % 32) - 20; x < W; x += 42) {
+            rect(x, y, 8, 1, "rgba(180,139,104,.10)");
+          }
+        }
+      }
+
+      function floorTiles() {
+        rect(0, 155, W, 61, colors.floorDark);
+        rect(0, 158, W, 58, colors.floor);
+        rect(0, 156, W, 3, "#756456");
+        rect(0, 157, W, 1, "#261f1b");
+
+        for (let y = 164; y < H; y += 14) {
+          rect(0, y, W, 1, colors.floorDark);
+          for (let x = ((y / 14) % 2) * 18; x < W; x += 36) {
+            rect(x, y - 7, 1, 7, "#302923");
+          }
+        }
+
+        for (let i = 0; i < 70; i += 1) {
+          const x = Math.floor(random() * W);
+          const y = 160 + Math.floor(random() * 54);
+          rect(
+            x,
+            y,
+            1 + Math.floor(random() * 4),
+            1,
+            random() > 0.48 ? "#78695a" : "#2e2823",
+          );
+        }
+
+        // Hairline cracks in the foreground tiles.
+        rect(62, 191, 15, 1, "#2b2520");
+        rect(76, 192, 7, 1, "#2b2520");
+        rect(83, 193, 3, 5, "#2b2520");
+        rect(271, 181, 19, 1, "#2b2520");
+        rect(289, 182, 8, 1, "#2b2520");
+        rect(296, 183, 3, 9, "#2b2520");
+      }
+
+      function book(x, y, width, height, color, lean = 0) {
+        rect(x + lean, y, width, height, color);
+        rect(x + lean, y, width, 2, "rgba(221,197,157,.22)");
+        rect(x + lean + width - 2, y + 3, 2, height - 4, "rgba(30,22,18,.28)");
+        rect(x + lean + 2, y + 2, Math.max(1, width - 5), 1, "#332820");
+      }
+
+      function bookshelf(x, y, width, height) {
+        rect(x - 4, y - 5, width + 8, height + 5, colors.woodDark);
+        rect(x, y, width, height, colors.wood);
+        rect(x + 4, y + 4, width - 8, height - 8, "#211711");
+
+        const shelfCount = 5;
+        const gap = Math.floor((height - 12) / shelfCount);
+        for (let shelf = 0; shelf < shelfCount; shelf += 1) {
+          const shelfY = y + 8 + shelf * gap;
+          const bookBase = shelfY + gap - 5;
+          let cursor = x + 8;
+          while (cursor < x + width - 10) {
+            const bookWidth = 3 + Math.floor(random() * 5);
+            const bookHeight = 8 + Math.floor(random() * 10);
+            const palette = [
+              colors.bookRed,
+              colors.bookBrown,
+              colors.bookOlive,
+              colors.bookBeige,
+              colors.bookDark,
+            ];
+            const color = palette[Math.floor(random() * palette.length)];
+            const lean = random() > 0.88 ? 2 : 0;
+            book(
+              cursor,
+              bookBase - bookHeight,
+              bookWidth,
+              bookHeight,
+              color,
+              lean,
+            );
+            cursor += bookWidth + 1 + (random() > 0.84 ? 2 : 0);
+          }
+
+          if (shelf % 2 === 0 && random() > 0.35) {
+            const stackX = x + width - 37 - Math.floor(random() * 15);
+            rect(stackX, bookBase - 3, 25, 3, colors.bookOlive);
+            rect(stackX + 2, bookBase - 7, 21, 4, colors.bookRed);
+            rect(stackX + 4, bookBase - 10, 17, 3, colors.bookBeige);
+          }
+
+          rect(x + 4, shelfY + gap - 4, width - 8, 4, colors.woodLight);
+          rect(x + 4, shelfY + gap - 4, width - 8, 1, colors.woodHighlight);
+          rect(x + 4, shelfY + gap, width - 8, 2, colors.woodDark);
+        }
+
+        rect(x, y, 4, height, colors.woodLight);
+        rect(x + width - 4, y, 4, height, colors.woodLight);
+        rect(x, y, width, 5, colors.woodLight);
+        rect(x, y + height - 6, width, 6, colors.woodDark);
+        rect(x + 4, y + 4, 1, height - 10, colors.woodDark);
+      }
+
+      function centralCabinet() {
+        const x = 149;
+        const y = 96;
+        const width = 58;
+        const height = 58;
+
+        rect(x - 4, y - 4, width + 8, height + 7, "#1e1511");
+        rect(x, y, width, height, colors.woodDark);
+        rect(x + 4, y + 4, width - 8, height - 8, colors.wood);
+        rect(x + 7, y + 7, width - 14, height - 14, "#39251b");
+        rect(x + 10, y + 10, width / 2 - 13, height - 17, colors.woodLight);
+        rect(x + width / 2 + 3, y + 10, width / 2 - 13, height - 17, colors.woodLight);
+        rect(x + 11, y + 11, 1, height - 20, colors.woodHighlight);
+        rect(x + width / 2 + 4, y + 11, 1, height - 20, colors.woodHighlight);
+        rect(x + width / 2 - 1, y + 7, 3, height - 14, "#281a14");
+
+        // Cabinet door panels and grain.
+        for (const panelX of [x + 10, x + width / 2 + 4]) {
+          rect(panelX, y + 12, 15, 16, "#583923");
+          rect(panelX + 2, y + 14, 11, 12, "#4b301f");
+          rect(panelX, y + 32, 15, 17, "#583923");
+          rect(panelX + 2, y + 34, 11, 13, "#4b301f");
+        }
+        for (let i = 0; i < 8; i += 1) {
+          const gx = x + 8 + Math.floor(random() * (width - 16));
+          const gy = y + 10 + Math.floor(random() * (height - 20));
+          rect(gx, gy, 2 + Math.floor(random() * 4), 1, "#2b1b15");
+        }
+
+        rect(x + width / 2 - 9, y + 29, 3, 3, colors.brass);
+        rect(x + width / 2 + 6, y + 29, 3, 3, colors.brass);
+        rect(x + width / 2 - 8, y + 30, 1, 1, "#d0ae69");
+        rect(x + width / 2 + 7, y + 30, 1, 1, "#d0ae69");
+
+        rect(x - 2, y + height, width + 4, 4, "#231713");
+        rect(x + 4, y + height + 3, 6, 3, "#1d1411");
+        rect(x + width - 10, y + height + 3, 6, 3, "#1d1411");
+
+        // Scuffed floor beside the cabinet shows there is room to slide it right.
+        rect(x + width + 8, 155, 28, 2, "#51463d");
+        rect(x + width + 13, 160, 18, 1, "#2d2823");
+      }
+
+      function drawWallCrack() {
+        rect(174, 78, 4, 52, "#201412");
+        rect(173, 82, 2, 15, "#33201c");
+        rect(178, 91, 2, 19, "#231714");
+        rect(173, 109, 5, 18, "#1b1110");
+        rect(178, 119, 2, 9, "#2b1916");
+        rect(171, 94, 3, 2, "#2b1916");
+        rect(179, 104, 3, 2, "#33201c");
+      }
+
+      function dustAndLight() {
+        for (let i = 0; i < 95; i += 1) {
+          const x = Math.floor(random() * W);
+          const y = 25 + Math.floor(random() * 157);
+          rect(x, y, 1, 1, random() > 0.55 ? colors.dust : "#241b18");
+        }
+
+        // Dim pooled light in the central floor; no visible lamp or source.
+        rect(119, 163, 150, 52, "rgba(181,157,113,.055)");
+        rect(140, 166, 107, 48, "rgba(181,157,113,.045)");
+        rect(165, 170, 57, 42, "rgba(181,157,113,.035)");
+
+        for (let i = 0; i < 20; i += 1) {
+          ctx.strokeStyle = `rgba(10,8,7,${0.025 + i * 0.008})`;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(i, i, W - i * 2, H - i * 2);
+        }
+      }
+
+      const mode = new URLSearchParams(window.location.search).get("mode");
+      if (mode === "cabinet") {
+        centralCabinet();
+      } else {
+        brickWall();
+        floorTiles();
+        bookshelf(18, 38, 116, 120);
+        bookshelf(253, 38, 113, 120);
+        drawWallCrack();
+        dustAndLight();
+      }
+    </script>
+  </body>
+</html>
