@@ -82,6 +82,7 @@
               '.item-slot[data-item="piggy-bank"]',
             );
             const start = piggySlot.getBoundingClientRect();
+            const piggyTouchAction = win.getComputedStyle(piggySlot).touchAction;
             const classroom = doc.getElementById("classroomLayer");
             const drop = classroom.getBoundingClientRect();
             const startX = start.left + start.width / 2;
@@ -94,6 +95,7 @@
                 bubbles: true,
                 clientX: startX,
                 clientY: startY,
+                pointerType: "touch",
                 pointerId: 1,
               }),
             );
@@ -102,6 +104,7 @@
                 bubbles: true,
                 clientX: endX,
                 clientY: endY,
+                pointerType: "touch",
                 pointerId: 1,
               }),
             );
@@ -110,6 +113,7 @@
                 bubbles: true,
                 clientX: endX,
                 clientY: endY,
+                pointerType: "touch",
                 pointerId: 1,
               }),
             );
@@ -133,6 +137,7 @@
                       coinSlot?.querySelector(".item-count")?.textContent || "",
                     coinsVisible,
                     piggyGone,
+                    piggyTouchAction,
                   }),
                 );
               }, 100);

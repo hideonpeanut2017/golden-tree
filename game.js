@@ -2269,6 +2269,16 @@
     ghost.style.left = `${event.clientX}px`;
     ghost.style.top = `${event.clientY}px`;
     document.body.append(ghost);
+    if (
+      typeof slot.setPointerCapture === "function" &&
+      Number.isInteger(event.pointerId)
+    ) {
+      try {
+        slot.setPointerCapture(event.pointerId);
+      } catch {
+        // Synthetic pointer events do not own a native pointer to capture.
+      }
+    }
     inventoryDrag = { ghost, itemId };
     suppressInventoryClick = true;
     event.preventDefault();

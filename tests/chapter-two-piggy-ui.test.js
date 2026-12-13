@@ -14,9 +14,7 @@ function findBrowser() {
   ].find((candidate) => fs.existsSync(candidate));
 }
 
-test("piggy bank can be collected, dragged to the floor, and replaced by coins", {
-  skip: !findBrowser(),
-}, () => {
+function runPiggyHarness(windowSize) {
   const browser = findBrowser();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "golden-tree-piggy-"));
   const harness = pathToFileURL(
@@ -35,6 +33,8 @@ test("piggy bank can be collected, dragged to the floor, and replaced by coins",
         "--in-process-gpu",
         "--use-gl=swiftshader",
         "--allow-file-access-from-files",
+        `--window-size=${windowSize}`,
+        "--force-device-scale-factor=1",
         "--virtual-time-budget=4500",
         `--user-data-dir=${profile}`,
         "--dump-dom",
@@ -46,13 +46,27 @@ test("piggy bank can be collected, dragged to the floor, and replaced by coins",
 
     const match = run.stdout.match(/<pre id="result">([^<]+)<\/pre>/);
     assert.ok(match, "The browser should return the piggy interaction state.");
-    const state = JSON.parse(decodeURIComponent(match[1]));
-
-    assert.equal(state.coinsVisible, true);
-    assert.equal(state.piggyGone, true);
-    assert.equal(state.coinCount, "5");
-    assert.equal(state.coinCountText, "×5");
+    return JSON.parse(decodeURIComponent(match[1]));
   } finally {
     fs.rmSync(profile, { recursive: true, force: true });
   }
-});
+}
+
+for (const { label, windowSize } of [
+  { label: "phone", windowSize: "390,844" },
+  { label: "tablet", windowSize: "820,1180" },
+]) {
+  test(
+    `piggy bank touch drag works at ${label} size`,
+    { skip: !findBrowser() },
+    () => {
+      const state = runPiggyHarness(windowSize);
+
+      assert.equal(state.coinsVisible, true);
+      assert.equal(state.piggyGone, true);
+      assert.equal(state.piggyTouchAction, "none");
+      assert.equal(state.coinCount, "5");
+      assert.equal(state.coinCountText, "×5");
+    },
+  );
+}
